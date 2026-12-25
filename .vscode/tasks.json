@@ -1,0 +1,53 @@
+{
+  // AVR GSM Phone - upload tasks for Windows (USBasp + avrdude)
+  // Run with: Terminal > Run Task...  (or Ctrl+Shift+P > "Tasks: Run Task")
+  // Uses the avrdude that PlatformIO installs (%USERPROFILE%\.platformio\packages\tool-avrdude). Change AVRDUDE/AVRCONF below if yours is elsewhere.
+  "version": "2.0.0",
+  "options": {
+    "env": {
+      "AVRDUDE": "${env:USERPROFILE}\\.platformio\\packages\\tool-avrdude\\avrdude.exe",
+      "AVRCONF": "${env:USERPROFILE}\\.platformio\\packages\\tool-avrdude\\avrdude.conf"
+    },
+    "shell": { "executable": "powershell.exe", "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command"] }
+  },
+  "tasks": [
+    {
+      "label": "1. Check connection (slow, safe)",
+      "type": "shell",
+      "command": "& $env:AVRDUDE -C $env:AVRCONF -c usbasp -p m32 -B 32 -U lfuse:r:-:h -U hfuse:r:-:h",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "2. Write fuses (FIRST TIME ONLY)",
+      "type": "shell",
+      "command": "if ('${input:confirmFuses}' -eq 'YES - write low 0x3F, high 0xC1') { & $env:AVRDUDE -C $env:AVRCONF -c usbasp -p m32 -B 32 -U lfuse:w:0x3F:m -U hfuse:w:0xC1:m; & $env:AVRDUDE -C $env:AVRCONF -c usbasp -p m32 -B 32 -U lfuse:r:-:h -U hfuse:r:-:h } else { Write-Host 'Cancelled - fuses not changed.' }",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "3. Upload code (every time)",
+      "type": "shell",
+      "command": "if (-not (Test-Path '${workspaceFolder}\\prebuilt\\AVR_GSM_Phone.hex')) { Write-Host 'AVR_GSM_Phone.hex not found in prebuilt/.'; exit 1 }; & $env:AVRDUDE -C $env:AVRCONF -c usbasp -p m32 -B 4 -U flash:w:'${workspaceFolder}\\prebuilt\\AVR_GSM_Phone.hex':i",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "4. Verify code on the chip",
+      "type": "shell",
+      "command": "& $env:AVRDUDE -C $env:AVRCONF -c usbasp -p m32 -B 4 -U flash:v:'${workspaceFolder}\\prebuilt\\AVR_GSM_Phone.hex':i",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+    }
+  ],
+  "inputs": [
+    {
+      "id": "confirmFuses",
+      "type": "pickString",
+      "description": "Write the fuses? Only once per new chip. Values must be exactly low 0x3F, high 0xC1.",
+      "options": ["NO - cancel", "YES - write low 0x3F, high 0xC1"],
+      "default": "NO - cancel"
+    }
+  ]
+}

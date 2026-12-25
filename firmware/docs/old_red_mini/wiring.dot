@@ -1,0 +1,117 @@
+digraph W {
+  rankdir=LR; bgcolor=white; pad=0.3; nodesep=0.25; ranksep=1.1; splines=spline;
+  node [shape=plaintext, fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=8, penwidth=1.4, arrowhead=none];
+
+  lcd [label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="#EEF2F8" COLOR="#243558">
+    <TR><TD BGCOLOR="#243558"><FONT COLOR="white"><B>MAR2808 2.8" TFT</B><BR/>ILI9341 + touch</FONT></TD></TR>
+    <TR><TD PORT="d0">LCD_D0  (touch X+)</TD></TR><TR><TD PORT="d1">LCD_D1  (touch Y-)</TD></TR>
+    <TR><TD PORT="d2">LCD_D2</TD></TR><TR><TD PORT="d3">LCD_D3</TD></TR><TR><TD PORT="d4">LCD_D4</TD></TR>
+    <TR><TD PORT="d5">LCD_D5</TD></TR><TR><TD PORT="d6">LCD_D6</TD></TR><TR><TD PORT="d7">LCD_D7</TD></TR>
+    <TR><TD PORT="cs">LCD_CS  (touch Y+)</TD></TR><TR><TD PORT="rs">LCD_RS  (touch X-)</TD></TR>
+    <TR><TD PORT="wr">LCD_WR</TD></TR><TR><TD PORT="rd">LCD_RD</TD></TR><TR><TD PORT="rst">LCD_RST</TD></TR>
+    <TR><TD PORT="v5" BGCOLOR="#FDE8E8">5V</TD></TR><TR><TD PORT="g" BGCOLOR="#E5E5E5">GND</TD></TR>
+    <TR><TD><FONT POINT-SIZE="8">3V3 and SD pins: not connected</FONT></TD></TR>
+  </TABLE>>];
+
+  kit [label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="#FFF7EA" COLOR="#8a6420">
+    <TR><TD COLSPAN="2" BGCOLOR="#C9943A"><B>Eta32 kit headers</B><BR/>ATmega32A 16 MHz, 5 V</TD></TR>
+    <TR><TD PORT="pc0i">PC0</TD><TD PORT="pc0o">data bus</TD></TR>
+    <TR><TD PORT="pc1i">PC1</TD><TD>data bus</TD></TR>
+    <TR><TD PORT="pc2i">PC2</TD><TD>data bus</TD></TR>
+    <TR><TD PORT="pc3i">PC3</TD><TD>data bus</TD></TR>
+    <TR><TD PORT="pc4i">PC4</TD><TD>data bus</TD></TR>
+    <TR><TD PORT="pc5i">PC5</TD><TD>data bus</TD></TR>
+    <TR><TD PORT="pc6i">PC6</TD><TD>data bus</TD></TR>
+    <TR><TD PORT="pc7i">PC7</TD><TD>data bus</TD></TR>
+    <TR><TD PORT="pa1i">PA1</TD><TD>ADC1</TD></TR>
+    <TR><TD PORT="pa2i">PA2</TD><TD>ADC2</TD></TR>
+    <TR><TD PORT="pa3i">PA3</TD><TD></TD></TR>
+    <TR><TD PORT="pa4i">PA4</TD><TD></TD></TR>
+    <TR><TD PORT="pa5i">PA5</TD><TD></TD></TR>
+    <TR><TD PORT="v5i" BGCOLOR="#FDE8E8">5V</TD><TD PORT="v5o" BGCOLOR="#FDE8E8">5V</TD></TR>
+    <TR><TD PORT="gi" BGCOLOR="#E5E5E5">GND</TD><TD PORT="go" BGCOLOR="#E5E5E5">GND</TD></TR>
+    <TR><TD>PD0</TD><TD PORT="pd0">RXD</TD></TR>
+    <TR><TD>PD1</TD><TD PORT="pd1">TXD</TD></TR>
+    <TR><TD>PD2</TD><TD PORT="pd2">INT0</TD></TR>
+    <TR><TD>PD4</TD><TD PORT="pd4">GPIO</TD></TR>
+    <TR><TD>PA0</TD><TD PORT="pa0">ADC0</TD></TR>
+    <TR><TD COLSPAN="2"><FONT POINT-SIZE="8">SW1-SW4 (keypad DIRECT mode) on PD7,PD6,PD5,PD3</FONT></TD></TR>
+  </TABLE>>];
+
+  buf [label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="#EEF7EE" COLOR="#2E7D32">
+    <TR><TD COLSPAN="2" BGCOLOR="#2E7D32"><FONT COLOR="white"><B>Diode level shift</B> (2.8 V -&gt; 5 V)</FONT></TD></TR>
+    <TR><TD PORT="y1">PD0 + 10k to 5V</TD><TD PORT="a1">1N4148, cathode -&gt; TXD</TD></TR>
+    <TR><TD PORT="y2">PD2 + 10k to 5V</TD><TD PORT="a2">1N4148, cathode -&gt; RING</TD></TR>
+  </TABLE>>];
+
+  div [label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="#EEF2F8" COLOR="#243558">
+    <TR><TD COLSPAN="2" BGCOLOR="#5C6B8A"><FONT COLOR="white"><B>Divider</B> 5 V -&gt; 3 V</FONT></TD></TR>
+    <TR><TD PORT="in">R2 10k</TD><TD PORT="out">mid -&gt; R3 15k -&gt; GND</TD></TR>
+  </TABLE>>];
+
+  q [label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="#EEF2F8" COLOR="#243558">
+    <TR><TD COLSPAN="2" BGCOLOR="#5C6B8A"><FONT COLOR="white"><B>BC547</B> reset driver</FONT></TD></TR>
+    <TR><TD PORT="b">B via R4 10k</TD><TD PORT="c">C</TD></TR>
+    <TR><TD COLSPAN="2"><FONT POINT-SIZE="8">E = GND</FONT></TD></TR>
+  </TABLE>>];
+
+  sim [label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="#EEF2F8" COLOR="#243558">
+    <TR><TD BGCOLOR="#243558"><FONT COLOR="white"><B>SIM800L</B> (red mini)</FONT></TD></TR>
+    <TR><TD PORT="txd">TXD</TD></TR><TR><TD PORT="ring">RING</TD></TR>
+    <TR><TD PORT="rxd">RXD</TD></TR><TR><TD PORT="rst">RST</TD></TR>
+    <TR><TD PORT="vcc" BGCOLOR="#FDE8E8">VCC  (3.7-4.2 V)</TD></TR><TR><TD PORT="gnd" BGCOLOR="#E5E5E5">GND</TD></TR>
+    <TR><TD PORT="micp">MIC+</TD></TR><TR><TD PORT="micn">MIC-</TD></TR>
+    <TR><TD PORT="spkp">SPK+</TD></TR><TR><TD>SPK-  (leave open)</TD></TR>
+    <TR><TD>ANT -&gt; antenna</TD></TR>
+  </TABLE>>];
+
+  pwr [label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="#FDECEC" COLOR="#B71C1C">
+    <TR><TD BGCOLOR="#B71C1C"><FONT COLOR="white"><B>18650 + TP4056</B><BR/>modem supply only</FONT></TD></TR>
+    <TR><TD PORT="op">OUT+</TD></TR><TR><TD PORT="om">OUT-  -&gt; kit GND</TD></TR>
+    <TR><TD><FONT POINT-SIZE="8">C11 2200 uF + C12 100 nF + C13 33 pF at SIM800L VCC</FONT></TD></TR>
+  </TABLE>>];
+
+  bsense [label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="#EEF2F8" COLOR="#243558">
+    <TR><TD BGCOLOR="#5C6B8A"><FONT COLOR="white"><B>Battery sense</B></FONT></TD></TR>
+    <TR><TD PORT="r">R5 100k, C18 100nF to GND</TD></TR>
+  </TABLE>>];
+
+  amp [label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="#EEF2F8" COLOR="#243558">
+    <TR><TD BGCOLOR="#243558"><FONT COLOR="white"><B>PAM8403</B></FONT></TD></TR>
+    <TR><TD PORT="in">L-IN (via C16 1 uF)</TD></TR><TR><TD PORT="vcc" BGCOLOR="#FDE8E8">VCC</TD></TR>
+    <TR><TD PORT="out">L+ / L-  -&gt; 8 ohm 0.5 W speaker</TD></TR>
+    <TR><TD><FONT POINT-SIZE="8">GND + input GND -&gt; common GND</FONT></TD></TR>
+  </TABLE>>];
+
+  mic [label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="#EEF2F8" COLOR="#243558">
+    <TR><TD BGCOLOR="#243558"><FONT COLOR="white"><B>Electret mic</B> 9.7 mm</FONT></TD></TR>
+    <TR><TD PORT="p">+</TD></TR><TR><TD PORT="n">-  (case)</TD></TR>
+    <TR><TD><FONT POINT-SIZE="8">C14 33 pF + C15 10 pF across pins</FONT></TD></TR>
+  </TABLE>>];
+
+  edge [color="#1565C0"];
+  lcd:d0 -> kit:pc0i; lcd:d1 -> kit:pc1i; lcd:d2 -> kit:pc2i; lcd:d3 -> kit:pc3i;
+  lcd:d4 -> kit:pc4i; lcd:d5 -> kit:pc5i; lcd:d6 -> kit:pc6i; lcd:d7 -> kit:pc7i;
+  edge [color="#EF6C00"];
+  lcd:cs -> kit:pa1i; lcd:rs -> kit:pa2i; lcd:wr -> kit:pa3i; lcd:rd -> kit:pa4i; lcd:rst -> kit:pa5i;
+  edge [color="#C62828"];  lcd:v5 -> kit:v5i;
+  edge [color="#424242"];  lcd:g -> kit:gi;
+
+  edge [color="#2E7D32"];
+  kit:pd0 -> buf:y1 [label="RX"]; buf:a1 -> sim:txd;
+  kit:pd2 -> buf:y2 [label="RI"]; buf:a2 -> sim:ring;
+  kit:pd1 -> div:in [label="TX"]; div:out -> sim:rxd;
+  edge [color="#6A1B9A"];
+  kit:pd4 -> q:b; q:c -> sim:rst;
+  edge [color="#C62828"];
+  pwr:op -> sim:vcc; pwr:op -> amp:vcc; pwr:op -> bsense:r; bsense:r -> kit:pa0 [color="#5C6B8A"];
+  kit:v5o -> buf:y1 [style=invis];
+  edge [color="#424242"]; pwr:om -> kit:go [style=dashed, label="common GND"]; sim:gnd -> kit:go [style=dashed];
+  edge [color="#00838F"];
+  mic:p -> sim:micp; mic:n -> sim:micn; sim:spkp -> amp:in;
+
+  {rank=same; buf; div; q; bsense}
+  {rank=same; sim; }
+  {rank=same; pwr; amp; mic}
+}
